@@ -1,32 +1,55 @@
 # Bibliothèque de la valiha
 
-Sons, accords, airs et leçons de la valiha, dans un format ouvert. Ce contenu
-alimente l'application Valiha, mais il reste libre et lisible sans elle.
+Accords, airs et leçons de la valiha, dans un format ouvert. Ce contenu
+alimente l'application Valiha. Il reste libre et lisible sans elle : une leçon
+est un fichier MIDI standard et un petit fichier JSON.
 
-État : en préparation. Le format des leçons sera décrit dans `FORMAT.md`.
+Le format exact des fichiers est décrit dans [`FORMAT.md`](FORMAT.md)
+(format version 1).
 
-## Contenu prévu
+## Contenu
 
 | Dossier | Contenu |
 |---|---|
-| `sons/` | Chaque corde de vraies valiha, enregistrée une par une. Un dossier par instrument. |
-| `accords/` | Un fichier par type de valiha : nombre de cordes, note et main de chaque corde. |
-| `airs/` | Transcriptions du répertoire (kalon'ny fahiny, airs des anciens, compositions). |
-| `lecons/` | Leçons publiées par les enseignants. Une leçon est un dossier. |
+| `lessons/` | Les leçons. Une leçon est un dossier. `lessons/index.json` donne le parcours : l'ordre des leçons. |
+| `tunings/` | Les accords. Un fichier par type de valiha : note et main de chaque corde. |
+
+Prévu ensuite : les sons de vraies valiha (chaque corde enregistrée une par
+une, un dossier par instrument) et les transcriptions du répertoire.
 
 ## Une leçon
 
-Un dossier de trois fichiers :
+Un dossier `lessons/<id>/` de deux fichiers :
 
-1. l'air, en fichier MIDI ;
-2. l'accord de la valiha visée ;
-3. les métadonnées : titre, auteur, source, licence, découpage en passages.
+1. `song.mid` : l'air, en fichier MIDI ;
+2. `lesson.json` : titre, consigne, accord visé, tempo, découpage en
+   passages, auteur, source, licence.
+
+Les 10 leçons de départ sont produites par `tools/make-lessons.mjs` du dépôt
+de code `valiha` (`npm run lessons`). Pour les changer, modifiez ce script,
+pas les fichiers.
+
+## Proposer une leçon
+
+Pas besoin de savoir programmer. La marche à suivre est dans
+[`FORMAT.md`](FORMAT.md), rubrique « Contribute a lesson ».
+
+## Utilisation par l'application
+
+L'application lit ces fichiers tels quels, comme des fichiers statiques :
+
+- en développement, dans le dossier `../valiha-library` voisin du dépôt de
+  code ;
+- en ligne, sur https://valiha-mg.github.io/valiha-library/ ;
+- hors ligne, dans une copie gardée dans l'application. `npm run sync`, dans
+  le dépôt de code, met cette copie à jour depuis la bibliothèque.
 
 ## Crédits
 
 Chaque enregistrement, accord, air et leçon porte le nom de son auteur, du
 joueur et du facteur de l'instrument quand ils sont connus. Un contenu sans
-source ni accord de son auteur n'entre pas dans la bibliothèque.
+source, sans licence connue ou sans accord de son auteur n'entre pas dans la
+bibliothèque.
 
 ## Licence
 
