@@ -1,6 +1,6 @@
 # Lesson format
 
-Format version 1.1, 2026-12-09 (see Format versions).
+Format version 1.2, 2026-12-09 (see Format versions).
 
 ## Purpose
 
@@ -24,7 +24,8 @@ lessons/
   02-main-droite/
   ...
 tunings/
-  valiha-16.json          one file per tuning
+  valiha-16.json          one file per tuning: the valiha in Do
+  valiha-16-sol.json      the valiha in Sol
 ```
 
 Ids:
@@ -44,7 +45,7 @@ Example (`tunings/valiha-16.json`, first two strings only):
 ```json
 {
   "id": "valiha-16",
-  "name": "Valiha 16 cordes",
+  "name": "Valiha en Do",
   "strings": [
     { "midi": 55, "hand": "left" },
     { "midi": 60, "hand": "right" }
@@ -73,6 +74,11 @@ The strings of `valiha-16`:
 | MIDI | 55 | 60 | 62 | 64 | 65 | 67 | 69 | 71 | 72 | 74 | 76 | 77 | 79 | 81 | 83 | 84 |
 | Hand | left | right | left | right | left | right | left | right | left | right | left | right | left | right | left | right |
 
+The valiha in Sol, `valiha-16-sol` ("Valiha en Sol"), is the valiha in Do with
+each fa string one semitone up: string 5 is F#4 (66), string 12 is F#5 (78).
+The other strings and the hands do not change. A player gets it from a valiha
+in Do: raise the two fa strings by one semitone.
+
 ## `lessons/<id>/lesson.json`
 
 Example (`lessons/01-cordes/lesson.json`):
@@ -99,7 +105,7 @@ Example (`lessons/01-cordes/lesson.json`):
 | `id` | string | yes | Equal to the folder name. |
 | `title` | string | yes | Short title, in French. |
 | `instruction` | string | yes | One sentence that tells the learner what to do, in French. |
-| `tuning` | string | yes | A tuning id: `tunings/<tuning>.json` must exist. The app plays `valiha-16` only for now. |
+| `tuning` | string | yes | A tuning id: `tunings/<tuning>.json` must exist. The app plays `valiha-16` (valiha in Do) and, since version 1.2, `valiha-16-sol` (valiha in Sol). |
 | `bpm` | number | yes | Base tempo in beats per minute. Equal to the tempo in `song.mid` (see MIDI rules). |
 | `sections` | array | no | The sections, in song order. With no section, the learner can only play the whole lesson. The starter lessons have 2 to 4. |
 | `sections[].name` | string | yes | Name that the app shows on the section button, in French. |
@@ -206,7 +212,7 @@ equal to `bpm`, the sections are in the song, the credits are there.
 
 ## Format versions
 
-This is format version 1.1. No field in the files holds the version. A new
+This is format version 1.2. No field in the files holds the version. A new
 optional field makes a minor version (1.1, 1.2): an app of an older version
 ignores the field, and an old file stays valid. A change that breaks old files
 makes version 2: this document then says what changed and how to update a
@@ -214,6 +220,10 @@ lesson.
 
 ### Changes
 
+- 1.2 (2026-12-09): new tuning `valiha-16-sol` (valiha in Sol). The field
+  `tuning` of `lesson.json` can be `valiha-16` or `valiha-16-sol`. The name of
+  `valiha-16` is now "Valiha en Do". An app of version 1.1 does not play a
+  lesson in Sol. A lesson of version 1.1 is a valid lesson of version 1.2.
 - 1.1 (2026-12-09): optional field `comments` in `lesson.json` (comments of
   the teacher on time ranges). An app of version 1 ignores it. A lesson of
   version 1 is a valid lesson of version 1.1.

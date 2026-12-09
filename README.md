@@ -5,14 +5,14 @@ alimente l'application Valiha. Il reste libre et lisible sans elle : une leçon
 est un fichier MIDI standard et un petit fichier JSON.
 
 Le format exact des fichiers est décrit dans [`FORMAT.md`](FORMAT.md)
-(format version 1.1).
+(format version 1.2).
 
 ## Contenu
 
 | Dossier | Contenu |
 |---|---|
 | `lessons/` | Les leçons. Une leçon est un dossier. `lessons/index.json` donne le parcours : l'ordre des leçons. |
-| `tunings/` | Les accords. Un fichier par type de valiha : note et main de chaque corde. |
+| `tunings/` | Les accords. Un fichier par type de valiha : note et main de chaque corde. `valiha-16` : valiha en Do. `valiha-16-sol` : valiha en Sol (les cordes fa montées d'un demi-ton). |
 
 Prévu ensuite : les sons de vraies valiha (chaque corde enregistrée une par
 une, un dossier par instrument) et les transcriptions du répertoire.
