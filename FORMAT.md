@@ -1,6 +1,6 @@
 # Lesson format
 
-Format version 1, 2026-12-07.
+Format version 1.1, 2026-12-09 (see Format versions).
 
 ## Purpose
 
@@ -10,7 +10,8 @@ them without the app: a lesson is a standard MIDI file plus a small JSON file.
 
 Words: a **tuning** is the list of strings of one valiha. A **lesson** is a
 song or an exercise. A **section** is a part of a lesson that the learner can
-loop. The **path** is the ordered list of lessons.
+loop. A **comment** is a short text of the teacher on a time range of the
+lesson. The **path** is the ordered list of lessons.
 
 ## Folder layout
 
@@ -33,8 +34,8 @@ Ids:
 - Use lowercase letters `a` to `z`, digits and `-`. No space, no accent.
 - A lesson id starts with its number in the path, for example `09-frere-jacques`.
 
-Text that the learner sees (titles, instructions, section names) is in
-French.
+Text that the learner sees (titles, instructions, section names, comments) is
+in French.
 
 ## `tunings/<id>.json`
 
@@ -104,11 +105,28 @@ Example (`lessons/01-cordes/lesson.json`):
 | `sections[].name` | string | yes | Name that the app shows on the section button, in French. |
 | `sections[].startBeat` | number | yes | Start of the section, in beats from the start of `song.mid`. Beat 0 is the start of the file. |
 | `sections[].endBeat` | number | yes | End of the section, in beats. Larger than `startBeat`. Not after the end of the song. |
+| `comments` | array | no | Since version 1.1. The comments of the teacher, sorted by `startBeat`. Two comments can overlap. Put the field after `sections`. With no comment, leave the field out. |
+| `comments[].startBeat` | number | yes | Start of the range, in beats. 0 or more. |
+| `comments[].endBeat` | number | yes | End of the range, in beats. Larger than `startBeat`. Not after the end of the song. |
+| `comments[].text` | string | yes | 1 to 200 characters, spaces at the start and the end removed. In French. |
 | `author` | string | yes | Who wrote the lesson. |
 | `source` | string | yes | Where the music comes from (see Licence and credits). |
 | `licence` | string | yes | `"CC BY-SA 4.0"`. |
 
 A beat is a quarter note. Beats can have decimals: `0.5` is an eighth note.
+
+A comment is on a range of time (a section or any range), never on one note.
+Example:
+
+```json
+"comments": [
+  { "startBeat": 8, "endBeat": 12, "text": "Main gauche plus légère ici." }
+]
+```
+
+While the time is in the range of a comment, the app shows its text. When
+two comments overlap, the app shows the one with the later start. The app
+skips a comment that does not follow the rules; the lesson still plays.
 
 ## `lessons/<id>/song.mid`
 
@@ -188,7 +206,15 @@ equal to `bpm`, the sections are in the song, the credits are there.
 
 ## Format versions
 
-This is format version 1. No field in the files holds the version. A new
-optional field does not change the version. A change that breaks old files
+This is format version 1.1. No field in the files holds the version. A new
+optional field makes a minor version (1.1, 1.2): an app of an older version
+ignores the field, and an old file stays valid. A change that breaks old files
 makes version 2: this document then says what changed and how to update a
 lesson.
+
+### Changes
+
+- 1.1 (2026-12-09): optional field `comments` in `lesson.json` (comments of
+  the teacher on time ranges). An app of version 1 ignores it. A lesson of
+  version 1 is a valid lesson of version 1.1.
+- 1 (2026-12-07): first version.

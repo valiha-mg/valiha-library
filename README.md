@@ -5,7 +5,7 @@ alimente l'application Valiha. Il reste libre et lisible sans elle : une leçon
 est un fichier MIDI standard et un petit fichier JSON.
 
 Le format exact des fichiers est décrit dans [`FORMAT.md`](FORMAT.md)
-(format version 1).
+(format version 1.1).
 
 ## Contenu
 
