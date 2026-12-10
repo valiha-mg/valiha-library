@@ -25,7 +25,7 @@ Un dossier `lessons/<id>/` de deux fichiers :
 2. `lesson.json` : titre, consigne, accord visé, tempo, découpage en
    passages, auteur, source, licence.
 
-Les 10 leçons de départ sont produites par `tools/make-lessons.mjs` du dépôt
+Les leçons de départ sont produites par `tools/make-lessons.mjs` du dépôt
 de code `valiha` (`npm run lessons`). Pour les changer, modifiez ce script,
 pas les fichiers.
 
