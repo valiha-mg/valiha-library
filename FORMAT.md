@@ -1,6 +1,6 @@
 # Lesson format
 
-Format version 1.2, 2026-12-09 (see Format versions).
+Format version 1.3, 2026-12-10 (see Format versions).
 
 ## Purpose
 
@@ -11,7 +11,8 @@ them without the app: a lesson is a standard MIDI file plus a small JSON file.
 Words: a **tuning** is the list of strings of one valiha. A **lesson** is a
 song or an exercise. A **section** is a part of a lesson that the learner can
 loop. A **comment** is a short text of the teacher on a time range of the
-lesson. The **path** is the ordered list of lessons.
+lesson. A **layer** is a set of notes of a lesson (see Layers). The **path**
+is the ordered list of lessons.
 
 ## Folder layout
 
@@ -143,7 +144,7 @@ A standard MIDI file (type 0 or 1).
   song: the app shows one tempo and the learner changes it from there.
 - **Tracks and channels**: the app reads the notes of all tracks and all
   channels. Put only the notes that the learner plays. No accompaniment, no
-  drums.
+  drums. The name of a track can give a layer to its notes (see Layers).
 - **Note to string**: a note goes to the string with the same MIDI number.
   There is no transposition and no nearest string.
 - **Note with no string**: the app removes it from the lesson. A lesson of
@@ -155,6 +156,40 @@ A standard MIDI file (type 0 or 1).
 - **Ignored**: velocity, instrument, pedal, pitch bend.
 - **Start**: start the first note at beat 2. The learner then sees it come.
   The first section starts at beat 0.
+
+## Layers
+
+Since version 1.3. A lesson can have notes in layers 1, 2 and 3. Layer 1 has
+the base notes. Layers 2 and 3 add notes to them.
+
+- A track of `song.mid` named `Palier 2` or `Palier 3` holds the notes of
+  that layer. The app removes the spaces at the start and the end of the name
+  and ignores the case.
+- All the other notes are in layer 1: a track with no name, a track named
+  `Palier 1`, a track with another name.
+- `lesson.json` has no field for the layers.
+
+The learner chooses a version of the lesson. The app takes the layers that
+the lesson has, in order. Their number gives the versions:
+
+| Layers in the lesson | Versions |
+|---|---|
+| 1 | No choice. |
+| 2 | "Simple", "Complète" |
+| 3 | "Simple", "Enrichie", "Complète" |
+
+Version k has the notes of the k-th layer of the lesson and of the layers
+below it. Example: a lesson with layers 1 and 3 has 2 versions. "Simple" has
+the notes of layer 1. "Complète" has all the notes.
+
+The notes above the version of the learner are ghost notes. The app shows
+them pale and plays them itself, with no score.
+
+Example in MuseScore: write the base notes on one staff. Add one staff for
+each other layer and name it `Palier 2` or `Palier 3`. The MIDI export then
+makes one named track per staff. Lesson `10-ah-vous-dirai-je` adds the
+octave of the first note of each bar in layer 2, and the octave of the note
+on beat 3 of each bar in layer 3.
 
 ## `lessons/index.json`
 
@@ -212,7 +247,7 @@ equal to `bpm`, the sections are in the song, the credits are there.
 
 ## Format versions
 
-This is format version 1.2. No field in the files holds the version. A new
+This is format version 1.3. No field in the files holds the version. A new
 optional field makes a minor version (1.1, 1.2): an app of an older version
 ignores the field, and an old file stays valid. A change that breaks old files
 makes version 2: this document then says what changed and how to update a
@@ -220,6 +255,11 @@ lesson.
 
 ### Changes
 
+- 1.3 (2026-12-10): layers. A track of `song.mid` named `Palier 2` or
+  `Palier 3` holds the notes of that layer (see Layers). The learner chooses
+  a version of the lesson. An app of version 1.2 reads all the tracks: it
+  plays the full version. A lesson of version 1.2 is a valid lesson of
+  version 1.3: all its notes are in layer 1.
 - 1.2 (2026-12-09): new tuning `valiha-16-sol` (valiha in Sol). The field
   `tuning` of `lesson.json` can be `valiha-16` or `valiha-16-sol`. The name of
   `valiha-16` is now "Valiha en Do". An app of version 1.1 does not play a
