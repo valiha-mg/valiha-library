@@ -1,6 +1,6 @@
 # Lesson format
 
-Format version 1.3, 2026-12-10 (see Format versions).
+Format version 1.4, 2026-12-10 (see Format versions).
 
 ## Purpose
 
@@ -91,6 +91,7 @@ Example (`lessons/01-cordes/lesson.json`):
   "instruction": "Jouez les 16 cordes une par une, de la plus grave à la plus aiguë.",
   "tuning": "valiha-16",
   "bpm": 60,
+  "group": "Premiers pas",
   "sections": [
     { "name": "Cordes 1 à 8", "startBeat": 0, "endBeat": 10 },
     { "name": "Cordes 9 à 16", "startBeat": 10, "endBeat": 18 }
@@ -108,6 +109,7 @@ Example (`lessons/01-cordes/lesson.json`):
 | `instruction` | string | yes | One sentence that tells the learner what to do, in French. |
 | `tuning` | string | yes | A tuning id: `tunings/<tuning>.json` must exist. The app plays `valiha-16` (valiha in Do) and, since version 1.2, `valiha-16-sol` (valiha in Sol). |
 | `bpm` | number | yes | Base tempo in beats per minute. Equal to the tempo in `song.mid` (see MIDI rules). |
+| `group` | string | no | Since version 1.4. The group of the lesson in the repertoire of the learner app, in French, 1 to 40 characters (example: "Premiers pas"). Neighbour lessons of the path with the same group show under one heading. With no group, the lesson has no heading. |
 | `sections` | array | no | The sections, in song order. With no section, the learner can only play the whole lesson. The starter lessons have 2 to 4. |
 | `sections[].name` | string | yes | Name that the app shows on the section button, in French. |
 | `sections[].startBeat` | number | yes | Start of the section, in beats from the start of `song.mid`. Beat 0 is the start of the file. |
@@ -247,7 +249,7 @@ equal to `bpm`, the sections are in the song, the credits are there.
 
 ## Format versions
 
-This is format version 1.3. No field in the files holds the version. A new
+This is format version 1.4. No field in the files holds the version. A new
 optional field makes a minor version (1.1, 1.2): an app of an older version
 ignores the field, and an old file stays valid. A change that breaks old files
 makes version 2: this document then says what changed and how to update a
@@ -255,6 +257,9 @@ lesson.
 
 ### Changes
 
+- 1.4 (2026-12-10): optional field `group` in `lesson.json` (the heading of
+  the lesson in the repertoire). An app of version 1.3 ignores it. A lesson of
+  version 1.3 is a valid lesson of version 1.4.
 - 1.3 (2026-12-10): layers. A track of `song.mid` named `Palier 2` or
   `Palier 3` holds the notes of that layer (see Layers). The learner chooses
   a version of the lesson. An app of version 1.2 reads all the tracks: it
