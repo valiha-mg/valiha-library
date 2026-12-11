@@ -1,6 +1,6 @@
 # Lesson format
 
-Format version 1.4, 2026-12-10 (see Format versions).
+Format version 1.5, 2026-12-11 (see Format versions).
 
 ## Purpose
 
@@ -11,7 +11,8 @@ them without the app: a lesson is a standard MIDI file plus a small JSON file.
 Words: a **tuning** is the list of strings of one valiha. A **lesson** is a
 song or an exercise. A **section** is a part of a lesson that the learner can
 loop. A **comment** is a short text of the teacher on a time range of the
-lesson. A **layer** is a set of notes of a lesson (see Layers). The **path**
+lesson. The **lyrics** are the words of a song, cut into **syllables** (see
+Lyrics). A **layer** is a set of notes of a lesson (see Layers). The **path**
 is the ordered list of lessons.
 
 ## Folder layout
@@ -36,8 +37,9 @@ Ids:
 - Use lowercase letters `a` to `z`, digits and `-`. No space, no accent.
 - A lesson id starts with its number in the path, for example `09-frere-jacques`.
 
-Text that the learner sees (titles, instructions, section names, comments) is
-in French.
+Text that the learner sees (titles, instructions, section names, comments,
+origins, translations of the lyrics) is in French. The lyrics stay in the
+language of the song.
 
 ## `tunings/<id>.json`
 
@@ -118,6 +120,14 @@ Example (`lessons/01-cordes/lesson.json`):
 | `comments[].startBeat` | number | yes | Start of the range, in beats. 0 or more. |
 | `comments[].endBeat` | number | yes | End of the range, in beats. Larger than `startBeat`. Not after the end of the song. |
 | `comments[].text` | string | yes | 1 to 200 characters, spaces at the start and the end removed. In French. |
+| `artist` | string | no | Since version 1.5. 1 to 80 characters after trim. The composer or the performer, or "Traditionnel". |
+| `origin` | string | no | Since version 1.5. 1 to 80 characters after trim. The region or the people, for example "Merina, Hautes Terres". In French. |
+| `recording` | string | no | Since version 1.5. An `https://` URL of an original recording (Wikimedia Commons for the Malagasy songs). |
+| `lyrics` | array | no | Since version 1.5. The lines of the lyrics, sorted by `startBeat` (see Lyrics). |
+| `lyrics[].startBeat` | number | yes | Start of the line, in beats. 0 or more, before the end of the song. Two lines must not have the same `startBeat`. |
+| `lyrics[].text` | string | yes | 1 to 300 characters after trim. The syllables and the chords of the line (see Lyrics). |
+| `lyrics[].translation` | string | no | 1 to 300 characters after trim. A translation of the line, in French. |
+| `lyricsSource` | string | with `lyrics` | Since version 1.5. Required when `lyrics` is present. Where the lyrics come from and their licence, for example "Paroles traditionnelles, domaine public". |
 | `author` | string | yes | Who wrote the lesson. |
 | `source` | string | yes | Where the music comes from (see Licence and credits). |
 | `licence` | string | yes | `"CC BY-SA 4.0"`. |
@@ -136,6 +146,50 @@ Example:
 While the time is in the range of a comment, the app shows its text. When
 two comments overlap, the app shows the one with the later start. The app
 skips a comment that does not follow the rules; the lesson still plays.
+
+Put the fields of version 1.5 after `comments` and before `author`, in the
+order of the table. Leave out a field with no value.
+
+## Lyrics
+
+Since version 1.5. A song can have lyrics: `lyrics` in `lesson.json`, one
+entry per line. Example (`lessons/09-frere-jacques/lesson.json`, first line):
+
+```json
+"lyrics": [
+  { "startBeat": 0, "text": "[Do]Frè-re Jac-ques, [Do]frè-re Jac-ques," }
+],
+"lyricsSource": "Paroles traditionnelles, domaine public"
+```
+
+Syntax of `text`:
+
+- A space separates two words.
+- `-` separates two syllables of a word. The app does not show it.
+- `--` separates two syllables, and the app shows a hyphen at the end of the
+  first one: `di-rai--je` shows "dirai-je", in 3 syllables.
+- `_` alone, as a word, extends the syllable before it over one more note
+  (a melisma).
+- `[X]` puts the chord X on the syllable after it (ChordPro notation). X is
+  free text, 1 to 12 characters, with no `]`. Example:
+  `[Do]Frè-re Jac-ques, [Sol]dor-mez vous ?`.
+- Punctuation stays with its syllable: `ques,` is one syllable, shown
+  "ques,". A word with only punctuation, as the French "?" after a space,
+  goes with the syllable before it. An opening mark ("«", "(") goes with the
+  syllable after it.
+
+Alignment: you do not type a time for each syllable. An **onset** is the
+start time of one or more notes of layer 1 that start within 0.03 s of the
+first one: a chord is one onset. Each syllable takes the next onset of
+layer 1, from the `startBeat` of its line. `_` takes one onset for the
+syllable before it. A line uses the onsets at or after its start and before
+the start of the next line (or the end of the song). A syllable with no
+onset left has no time: the app shows it but never lights it. A lesson of
+the library must have no such syllable: write one syllable per note of
+layer 1.
+
+Licence: the lyrics follow the rules of Licence and credits. Lyrics with an
+unknown licence or under copyright do not go into the library.
 
 ## `lessons/<id>/song.mid`
 
@@ -227,6 +281,8 @@ Every lesson has `author`, `source` and `licence`:
   `"Mélodie traditionnelle"`. For a transcription, write the player, the
   recording and the instrument maker when known. Ask the player first.
 - `licence`: `"CC BY-SA 4.0"`.
+- `lyricsSource` (with `lyrics`): the origin and the licence of the lyrics,
+  for example `"Paroles traditionnelles, domaine public"`.
 
 ## Contribute a lesson
 
@@ -245,11 +301,12 @@ You do not need to write code.
 
 A maintainer adds the lesson id to `lessons/index.json`. Then the tests of
 the code repository check the lesson: every note has a string, the tempo is
-equal to `bpm`, the sections are in the song, the credits are there.
+equal to `bpm`, the sections are in the song, the credits are there, each
+syllable of the lyrics has a note.
 
 ## Format versions
 
-This is format version 1.4. No field in the files holds the version. A new
+This is format version 1.5. No field in the files holds the version. A new
 optional field makes a minor version (1.1, 1.2): an app of an older version
 ignores the field, and an old file stays valid. A change that breaks old files
 makes version 2: this document then says what changed and how to update a
@@ -257,6 +314,10 @@ lesson.
 
 ### Changes
 
+- 1.5 (2026-12-11): optional fields `artist`, `origin`, `recording`,
+  `lyrics` and `lyricsSource` in `lesson.json` (the song card and the lyrics,
+  see Lyrics). An app of version 1.4 ignores them. A lesson of version 1.4 is
+  a valid lesson of version 1.5.
 - 1.4 (2026-12-10): optional field `group` in `lesson.json` (the heading of
   the lesson in the repertoire). An app of version 1.3 ignores it. A lesson of
   version 1.3 is a valid lesson of version 1.4.
